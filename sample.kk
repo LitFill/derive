@@ -5,32 +5,32 @@ pub type boolean
   Salah
   Mungkin
 
-// boolean.derive(show, eq, cmp)
+// boolean.derive(show, eq, cmp, add)
 
 struct vector3
   x : int
   y : int
   v : int
 
-// vector3.derive(show, eq, cmp)
+// vector3.derive(show, eq, cmp, add)
 
 struct nelist<a>
   head : a
   tail : list<a>
 
-// nelist.derive(show, eq, cmp)
+// nelist.derive(show, eq, cmp, add)
 
 type alist<a, b>
   Nil
   Cons(x : tmap<a, b>, xs : alist<a, b>)
 
-// alist.derive(show, eq, cmp)
+// alist.derive(show, eq, cmp, add)
 
 struct tmap<a, b>
   front : a
   back  : b
 
-// tmap.derive(show, eq, cmp)
+// tmap.derive(show, eq, cmp, add)
 
 struct extra-long-tuple<a, b, c, d, e, f, g, h>
   alice : a
@@ -42,7 +42,7 @@ struct extra-long-tuple<a, b, c, d, e, f, g, h>
   gordon : g
   henry : h
 
-// extra-long-tuple.derive(show, eq, cmp)
+// extra-long-tuple.derive(show, eq, cmp, add)
 
 fun bool/dec(lf, rg, ?cond)
   if cond then lf else rg
@@ -55,4 +55,4 @@ fun cek-dec()
 
 pub value struct newtype(value : int)
 
-// newtype.derive(show, eq, cmp)
+// newtype.derive(show, eq, cmp, add)

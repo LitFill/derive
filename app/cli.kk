@@ -77,7 +77,7 @@ val flags-spec : list<flag<myflags>>
   = [ Flag( "i",  ["input"],  Req(set-input,  "file"),  "Input file, could also be given as FILE" ),
       Flag( "o",  ["output"], Req(set-output, "file"),  "Output file (defaults to the input file)" ),
       Flag( "dc", ["derivable", "deriving", "class"],
-            Req(set-derivable, "kinds"), "Comma-separated kinds: show, eq, cmp (repeatable)" ),
+            Req(set-derivable, "kinds"), "Comma-separated kinds: show, eq, cmp, add (repeatable)" ),
       Flag( "V",  ["verbose"], Opt(set-verbosity, "N"), "Verbose output (N: 1 info, 2 debug, 3 trace)" ),
       Flag( "q",  ["quiet"],   Bool(set-quiet),         "Errors only" ),
       Flag( "r",  ["dry-run"], Bool(set-dry-run),       "Print result without writing" ),

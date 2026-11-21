@@ -8,20 +8,23 @@ pub type derivable
   Show
   Eq
   Cmp
+  Add
 
-pub val all-derivables : list<derivable> = [Show, Eq, Cmp]
+pub val all-derivables : list<derivable> = [Show, Eq, Cmp, Add]
 
 pub fun derivable/show(d : derivable) : string
   match d
     Show -> "Show"
     Eq   -> "Eq"
     Cmp  -> "Cmp"
+    Add  -> "Add"
 
 pub fun derivable/name(d : derivable) : string
   match d
     Show -> "show"
     Eq   -> "eq"
     Cmp  -> "cmp"
+    Add  -> "add"
 
 //========================================
 // Simple ASTs

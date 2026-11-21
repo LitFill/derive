@@ -144,7 +144,7 @@
 
             # --version and --list
             [ "$($derive --version)" = "derive: v1.3.0" ] || fail "--version"
-            [ "$($derive --list)" = "show, eq, cmp" ] || fail "--list"
+            [ "$($derive --list)" = "show, eq, cmp, add" ] || fail "--list"
             $derive --version > /dev/null
             $derive --list > /dev/null
 
@@ -175,8 +175,9 @@
             $derive -d show -i "$sample" -o show.kk
             hasnt "/eq" show.kk
             hasnt "/cmp" show.kk
+            hasnt "/add" show.kk
             has "/show" show.kk
-            has "// boolean.derive(eq, cmp)" show.kk
+            has "// boolean.derive(eq, cmp, add)" show.kk
 
             # default parameter values, function types, and multi-line parens
             cat > defaults.kk <<'EOF'
@@ -207,10 +208,10 @@
             has "po__derived_show.x" defaults-out.kk
             has "po__derived_show.y" defaults-out.kk
 
-            # repeated and comma-separated kinds both select show+eq+cmp
-            $derive -d show -d eq -d cmp -i "$sample" -o repeated.kk
+            # repeated and comma-separated kinds both select show+eq+cmp+add
+            $derive -d show -d eq -d cmp -d add -i "$sample" -o repeated.kk
             diff "$expected" repeated.kk || fail "repeated -d"
-            $derive --derivable=show,eq,cmp -i "$sample" -o comma.kk
+            $derive --derivable=show,eq,cmp,add -i "$sample" -o comma.kk
             diff "$expected" comma.kk || fail "comma -d"
 
             # verbosity: -V info, -V2 / -V 2 / -V=2 debug, -q silences

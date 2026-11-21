@@ -10,6 +10,7 @@ import app/derive/syntax
 import app/derive/show
 import app/derive/eq
 import app/derive/cmp
+import app/derive/add
 
 //========================================
 // Definition processing pipeline
@@ -166,11 +167,13 @@ fun derive-one(st : def-context, k : derivable, ix : int, nm : string) : list<de
         Show    -> [DerivedTypeDef(td, ix, td.show/derive)]
         ast/Eq  -> [DerivedTypeDef(td, ix, td.eq/derive)]
         ast/Cmp -> [DerivedTypeDef(td, ix, td.cmp/derive)]
+        ast/Add -> [DerivedTypeDef(td, ix, td.add/derive)]
     Struct-context(sd) | sd.name == nm ->
       match k
         Show    -> [DerivedStructDef(sd, ix, sd.show/derive)]
         ast/Eq  -> [DerivedStructDef(sd, ix, sd.eq/derive)]
         ast/Cmp -> [DerivedStructDef(sd, ix, sd.cmp/derive)]
+        ast/Add -> [DerivedStructDef(sd, ix, sd.add/derive)]
     _ -> []
 
 fun match-step(st : def-context, d : definition, cli : list<derivable>) : (list<definition>, def-context)
