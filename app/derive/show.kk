@@ -13,7 +13,7 @@ fun derive-show-header(nm : string, tvs : list<string>)
   val type-name  = nm.Ty(tvs.map(Ty(_, []))).to-name
   val constraints =
     if tvs.is-empty then "" else
-      ", " ++ tvs.map(fn(tv) "?%1/show : %1 -> string"%^[tv]).join(", ")
+      ", " ++ tvs.map(fn(tv) "?%1/show : %1 -> e string"%^[tv]).join(", ")
 
   (short-name,
    type-name,

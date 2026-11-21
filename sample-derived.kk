@@ -69,47 +69,47 @@ struct nelist<a>
   head : a
   tail : list<a>
 
-pub fun nelist/show(ne__derived_show : nelist<a>, ?a/show : a -> string)
+pub fun nelist/show(ne__derived_show : nelist<a>, ?a/show : a -> e string)
   "Nelist("
   ++ "head=" ++ ne__derived_show.head.show ++ ", "
   ++ "tail=" ++ ne__derived_show.tail.show
   ++ ")"
 
-pub fun nelist/eq(ne__derived_eq_1 : nelist<a>, ne__derived_eq_2 : nelist<a>, ?a/(==) : (a, a) -> bool)
+pub fun nelist/eq(ne__derived_eq_1 : nelist<a>, ne__derived_eq_2 : nelist<a>, ?a/(==) : (a, a) -> e bool)
   ne__derived_eq_1.head == ne__derived_eq_2.head
   && ne__derived_eq_1.tail == ne__derived_eq_2.tail
 
-pub fun nelist/(==)(x : nelist<a>, y : nelist<a>, ?a/(==) : (a, a) -> bool)
+pub fun nelist/(==)(x : nelist<a>, y : nelist<a>, ?a/(==) : (a, a) -> e bool)
   nelist/eq(x, y)
 
-pub fun nelist/cmp(ne__derived_cmp_1 : nelist<a>, ne__derived_cmp_2 : nelist<a>, ?a/cmp : (a, a) -> order)
+pub fun nelist/cmp(ne__derived_cmp_1 : nelist<a>, ne__derived_cmp_2 : nelist<a>, ?a/cmp : (a, a) -> e order)
   match a/cmp(ne__derived_cmp_1.head, ne__derived_cmp_2.head)
     Lt -> Lt
     Gt -> Gt
     Eq -> list/cmp(ne__derived_cmp_1.tail, ne__derived_cmp_2.tail)
 
-pub fun nelist/(<=>)(x : nelist<a>, y : nelist<a>, ?a/cmp : (a, a) -> order)
+pub fun nelist/(<=>)(x : nelist<a>, y : nelist<a>, ?a/cmp : (a, a) -> e order)
   nelist/cmp(x, y)
 
 type alist<a, b>
   Nil
   Cons(x : tmap<a, b>, xs : alist<a, b>)
 
-pub fun alist/show(al__derived_show : alist<a, b>, ?a/show : a -> string, ?b/show : b -> string)
+pub fun alist/show(al__derived_show : alist<a, b>, ?a/show : a -> e string, ?b/show : b -> e string)
   match al__derived_show
     Nil -> "Nil"
     Cons(x, xs) -> "Cons(x=" ++ x.show ++ ", xs=" ++ xs.show ++ ")"
 
-pub fun alist/eq(al__derived_eq_1 : alist<a, b>, al__derived_eq_2 : alist<a, b>, ?a/(==) : (a, a) -> bool, ?b/(==) : (b, b) -> bool)
+pub fun alist/eq(al__derived_eq_1 : alist<a, b>, al__derived_eq_2 : alist<a, b>, ?a/(==) : (a, a) -> e bool, ?b/(==) : (b, b) -> e bool)
   match (al__derived_eq_1, al__derived_eq_2)
     (Nil, Nil) -> True
     (Cons(al__derived_eq_11, al__derived_eq_12), Cons(al__derived_eq_21, al__derived_eq_22)) -> al__derived_eq_11 == al__derived_eq_21 && alist/eq(al__derived_eq_12, al__derived_eq_22)
     _ -> False
 
-pub fun alist/(==)(x : alist<a, b>, y : alist<a, b>, ?a/(==) : (a, a) -> bool, ?b/(==) : (b, b) -> bool)
+pub fun alist/(==)(x : alist<a, b>, y : alist<a, b>, ?a/(==) : (a, a) -> e bool, ?b/(==) : (b, b) -> e bool)
   alist/eq(x, y)
 
-pub fun alist/cmp(al__derived_cmp_1 : alist<a, b>, al__derived_cmp_2 : alist<a, b>, ?a/cmp : (a, a) -> order, ?b/cmp : (b, b) -> order)
+pub fun alist/cmp(al__derived_cmp_1 : alist<a, b>, al__derived_cmp_2 : alist<a, b>, ?a/cmp : (a, a) -> e order, ?b/cmp : (b, b) -> e order)
   match (al__derived_cmp_1, al__derived_cmp_2)
     (Nil, Nil) -> Eq
     (Nil, Cons(al__derived_cmp_21, al__derived_cmp_22)) -> Lt
@@ -118,33 +118,33 @@ pub fun alist/cmp(al__derived_cmp_1 : alist<a, b>, al__derived_cmp_2 : alist<a, 
         Gt -> Gt
         Eq -> alist/cmp(al__derived_cmp_12, al__derived_cmp_22)
 
-pub fun alist/(<=>)(x : alist<a, b>, y : alist<a, b>, ?a/cmp : (a, a) -> order, ?b/cmp : (b, b) -> order)
+pub fun alist/(<=>)(x : alist<a, b>, y : alist<a, b>, ?a/cmp : (a, a) -> e order, ?b/cmp : (b, b) -> e order)
   alist/cmp(x, y)
 
 struct tmap<a, b>
   front : a
   back  : b
 
-pub fun tmap/show(tm__derived_show : tmap<a, b>, ?a/show : a -> string, ?b/show : b -> string)
+pub fun tmap/show(tm__derived_show : tmap<a, b>, ?a/show : a -> e string, ?b/show : b -> e string)
   "Tmap("
   ++ "front=" ++ tm__derived_show.front.show ++ ", "
   ++ "back=" ++ tm__derived_show.back.show
   ++ ")"
 
-pub fun tmap/eq(tm__derived_eq_1 : tmap<a, b>, tm__derived_eq_2 : tmap<a, b>, ?a/(==) : (a, a) -> bool, ?b/(==) : (b, b) -> bool)
+pub fun tmap/eq(tm__derived_eq_1 : tmap<a, b>, tm__derived_eq_2 : tmap<a, b>, ?a/(==) : (a, a) -> e bool, ?b/(==) : (b, b) -> e bool)
   tm__derived_eq_1.front == tm__derived_eq_2.front
   && tm__derived_eq_1.back == tm__derived_eq_2.back
 
-pub fun tmap/(==)(x : tmap<a, b>, y : tmap<a, b>, ?a/(==) : (a, a) -> bool, ?b/(==) : (b, b) -> bool)
+pub fun tmap/(==)(x : tmap<a, b>, y : tmap<a, b>, ?a/(==) : (a, a) -> e bool, ?b/(==) : (b, b) -> e bool)
   tmap/eq(x, y)
 
-pub fun tmap/cmp(tm__derived_cmp_1 : tmap<a, b>, tm__derived_cmp_2 : tmap<a, b>, ?a/cmp : (a, a) -> order, ?b/cmp : (b, b) -> order)
+pub fun tmap/cmp(tm__derived_cmp_1 : tmap<a, b>, tm__derived_cmp_2 : tmap<a, b>, ?a/cmp : (a, a) -> e order, ?b/cmp : (b, b) -> e order)
   match a/cmp(tm__derived_cmp_1.front, tm__derived_cmp_2.front)
     Lt -> Lt
     Gt -> Gt
     Eq -> b/cmp(tm__derived_cmp_1.back, tm__derived_cmp_2.back)
 
-pub fun tmap/(<=>)(x : tmap<a, b>, y : tmap<a, b>, ?a/cmp : (a, a) -> order, ?b/cmp : (b, b) -> order)
+pub fun tmap/(<=>)(x : tmap<a, b>, y : tmap<a, b>, ?a/cmp : (a, a) -> e order, ?b/cmp : (b, b) -> e order)
   tmap/cmp(x, y)
 
 struct extra-long-tuple<a, b, c, d, e, f, g, h>
@@ -157,7 +157,7 @@ struct extra-long-tuple<a, b, c, d, e, f, g, h>
   gordon : g
   henry : h
 
-pub fun extra-long-tuple/show(ex__derived_show : extra-long-tuple<a, b, c, d, e, f, g, h>, ?a/show : a -> string, ?b/show : b -> string, ?c/show : c -> string, ?d/show : d -> string, ?e/show : e -> string, ?f/show : f -> string, ?g/show : g -> string, ?h/show : h -> string)
+pub fun extra-long-tuple/show(ex__derived_show : extra-long-tuple<a, b, c, d, e, f, g, h>, ?a/show : a -> e string, ?b/show : b -> e string, ?c/show : c -> e string, ?d/show : d -> e string, ?e/show : e -> e string, ?f/show : f -> e string, ?g/show : g -> e string, ?h/show : h -> e string)
   "Extra-long-tuple("
   ++ "alice=" ++ ex__derived_show.alice.show ++ ", "
   ++ "bob=" ++ ex__derived_show.bob.show ++ ", "
@@ -169,7 +169,7 @@ pub fun extra-long-tuple/show(ex__derived_show : extra-long-tuple<a, b, c, d, e,
   ++ "henry=" ++ ex__derived_show.henry.show
   ++ ")"
 
-pub fun extra-long-tuple/eq(ex__derived_eq_1 : extra-long-tuple<a, b, c, d, e, f, g, h>, ex__derived_eq_2 : extra-long-tuple<a, b, c, d, e, f, g, h>, ?a/(==) : (a, a) -> bool, ?b/(==) : (b, b) -> bool, ?c/(==) : (c, c) -> bool, ?d/(==) : (d, d) -> bool, ?e/(==) : (e, e) -> bool, ?f/(==) : (f, f) -> bool, ?g/(==) : (g, g) -> bool, ?h/(==) : (h, h) -> bool)
+pub fun extra-long-tuple/eq(ex__derived_eq_1 : extra-long-tuple<a, b, c, d, e, f, g, h>, ex__derived_eq_2 : extra-long-tuple<a, b, c, d, e, f, g, h>, ?a/(==) : (a, a) -> e bool, ?b/(==) : (b, b) -> e bool, ?c/(==) : (c, c) -> e bool, ?d/(==) : (d, d) -> e bool, ?e/(==) : (e, e) -> e bool, ?f/(==) : (f, f) -> e bool, ?g/(==) : (g, g) -> e bool, ?h/(==) : (h, h) -> e bool)
   ex__derived_eq_1.alice == ex__derived_eq_2.alice
   && ex__derived_eq_1.bob == ex__derived_eq_2.bob
   && ex__derived_eq_1.charlie == ex__derived_eq_2.charlie
@@ -179,10 +179,10 @@ pub fun extra-long-tuple/eq(ex__derived_eq_1 : extra-long-tuple<a, b, c, d, e, f
   && ex__derived_eq_1.gordon == ex__derived_eq_2.gordon
   && ex__derived_eq_1.henry == ex__derived_eq_2.henry
 
-pub fun extra-long-tuple/(==)(x : extra-long-tuple<a, b, c, d, e, f, g, h>, y : extra-long-tuple<a, b, c, d, e, f, g, h>, ?a/(==) : (a, a) -> bool, ?b/(==) : (b, b) -> bool, ?c/(==) : (c, c) -> bool, ?d/(==) : (d, d) -> bool, ?e/(==) : (e, e) -> bool, ?f/(==) : (f, f) -> bool, ?g/(==) : (g, g) -> bool, ?h/(==) : (h, h) -> bool)
+pub fun extra-long-tuple/(==)(x : extra-long-tuple<a, b, c, d, e, f, g, h>, y : extra-long-tuple<a, b, c, d, e, f, g, h>, ?a/(==) : (a, a) -> e bool, ?b/(==) : (b, b) -> e bool, ?c/(==) : (c, c) -> e bool, ?d/(==) : (d, d) -> e bool, ?e/(==) : (e, e) -> e bool, ?f/(==) : (f, f) -> e bool, ?g/(==) : (g, g) -> e bool, ?h/(==) : (h, h) -> e bool)
   extra-long-tuple/eq(x, y)
 
-pub fun extra-long-tuple/cmp(ex__derived_cmp_1 : extra-long-tuple<a, b, c, d, e, f, g, h>, ex__derived_cmp_2 : extra-long-tuple<a, b, c, d, e, f, g, h>, ?a/cmp : (a, a) -> order, ?b/cmp : (b, b) -> order, ?c/cmp : (c, c) -> order, ?d/cmp : (d, d) -> order, ?e/cmp : (e, e) -> order, ?f/cmp : (f, f) -> order, ?g/cmp : (g, g) -> order, ?h/cmp : (h, h) -> order)
+pub fun extra-long-tuple/cmp(ex__derived_cmp_1 : extra-long-tuple<a, b, c, d, e, f, g, h>, ex__derived_cmp_2 : extra-long-tuple<a, b, c, d, e, f, g, h>, ?a/cmp : (a, a) -> e order, ?b/cmp : (b, b) -> e order, ?c/cmp : (c, c) -> e order, ?d/cmp : (d, d) -> e order, ?e/cmp : (e, e) -> e order, ?f/cmp : (f, f) -> e order, ?g/cmp : (g, g) -> e order, ?h/cmp : (h, h) -> e order)
   match a/cmp(ex__derived_cmp_1.alice, ex__derived_cmp_2.alice)
     Lt -> Lt
     Gt -> Gt
@@ -206,7 +206,7 @@ pub fun extra-long-tuple/cmp(ex__derived_cmp_1 : extra-long-tuple<a, b, c, d, e,
                                                                                                                 Gt -> Gt
                                                                                                                 Eq -> h/cmp(ex__derived_cmp_1.henry, ex__derived_cmp_2.henry)
 
-pub fun extra-long-tuple/(<=>)(x : extra-long-tuple<a, b, c, d, e, f, g, h>, y : extra-long-tuple<a, b, c, d, e, f, g, h>, ?a/cmp : (a, a) -> order, ?b/cmp : (b, b) -> order, ?c/cmp : (c, c) -> order, ?d/cmp : (d, d) -> order, ?e/cmp : (e, e) -> order, ?f/cmp : (f, f) -> order, ?g/cmp : (g, g) -> order, ?h/cmp : (h, h) -> order)
+pub fun extra-long-tuple/(<=>)(x : extra-long-tuple<a, b, c, d, e, f, g, h>, y : extra-long-tuple<a, b, c, d, e, f, g, h>, ?a/cmp : (a, a) -> e order, ?b/cmp : (b, b) -> e order, ?c/cmp : (c, c) -> e order, ?d/cmp : (d, d) -> e order, ?e/cmp : (e, e) -> e order, ?f/cmp : (f, f) -> e order, ?g/cmp : (g, g) -> e order, ?h/cmp : (h, h) -> e order)
   extra-long-tuple/cmp(x, y)
 
 fun bool/dec(lf, rg, ?cond)

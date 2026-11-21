@@ -22,7 +22,7 @@ fun cmp-header(nm : string, tvs : list<string>) : string
   val type-name = nm.Ty(tvs.map(Ty(_, []))).to-name
   val constraints =
     if tvs.is-empty then "" else
-      ", " ++ tvs.map("?%1/cmp : (%1, %1) -> order"%^[_]).join(", ")
+      ", " ++ tvs.map("?%1/cmp : (%1, %1) -> e order"%^[_]).join(", ")
 
   "pub fun %1/cmp(%2 : %3, %4 : %3%5)\n"%^[
     nm, arg1,
@@ -34,7 +34,7 @@ fun cmp-op-header(nm : string, tvs : list<string>) : string
   val type-name = nm.Ty(tvs.map(Ty(_, []))).to-name
   val constraints =
     if tvs.is-empty then "" else
-      ", " ++ tvs.map("?%1/cmp : (%1, %1) -> order"%^[_]).join(", ")
+      ", " ++ tvs.map("?%1/cmp : (%1, %1) -> e order"%^[_]).join(", ")
 
   "pub fun %1/(<=>)(x : %2, y : %2%3)\n"%^[nm, type-name, constraints]
 

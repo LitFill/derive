@@ -16,7 +16,7 @@ fun derive-eq-header(nm : string, tvs : list<string>)
   val type-name = nm.Ty(tvs.map(Ty(_, []))).to-name
   val constraints =
     if tvs.is-empty then "" else
-      ", " ++ tvs.map("?%1/(==) : (%1, %1) -> bool"%^[_]).join(", ")
+      ", " ++ tvs.map("?%1/(==) : (%1, %1) -> e bool"%^[_]).join(", ")
 
   "pub fun %1/eq(%2 : %3, %4 : %3%5)\n"%^[
     nm, arg1,
@@ -28,7 +28,7 @@ fun derive-eq-op-header(nm : string, tvs : list<string>)
   val type-name = nm.Ty(tvs.map(Ty(_, []))).to-name
   val constraints =
     if tvs.is-empty then "" else
-      ", " ++ tvs.map("?%1/(==) : (%1, %1) -> bool"%^[_]).join(", ")
+      ", " ++ tvs.map("?%1/(==) : (%1, %1) -> e bool"%^[_]).join(", ")
 
   "pub fun %1/(==)(x : %2, y : %2%3)\n"%^[ nm, type-name, constraints ]
 
