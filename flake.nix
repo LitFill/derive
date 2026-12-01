@@ -122,12 +122,19 @@
       );
 
       # End-to-end regression check: deriving sample.kk must reproduce
-      # the checked-in sample-derived.kk byte for byte.
-      checks = forAllSystems (pkgs: system: {
-        derive-sample = pkgs.runCommand "derive-sample" { nativeBuildInputs = [ pkgs.diffutils ]; }
-          ''
+      # the checked-in sample-derived.kk byte for byte, and the result
+      # must typecheck (the golden is `module sample`, so it is compiled
+      # under the name the module expects).
+      checks = forAllSystems (
+        pkgs: system: {
+          derive-sample = pkgs.runCommand "derive-sample" {
+            nativeBuildInputs = [ pkgs.diffutils pkgs.koka ];
+          } ''
+            export HOME=$TMPDIR
             ${self.packages.${system}.derive}/bin/derive -i ${./sample.kk} -o derived.kk
             diff ${./sample-derived.kk} derived.kk
+            cp derived.kk sample.kk
+            koka -c --main-entry=example sample.kk
             touch $out
           '';
 

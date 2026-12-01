@@ -33,13 +33,14 @@ pub fun boolean/cmp(bo__derived_cmp_1 : boolean, bo__derived_cmp_2 : boolean)
 pub fun boolean/(<=>)(x : boolean, y : boolean)
   boolean/cmp(x, y)
 
-pub fun boolean/add(bo__derived_add_1 : boolean, bo__derived_add_2 : boolean) : boolean
+pub fun boolean/add(bo__derived_add_1 : boolean, bo__derived_add_2 : boolean) : _ boolean
   match (bo__derived_add_1, bo__derived_add_2)
-    Benar, Benar -> Benar
-    Salah, Salah -> Salah
-    Mungkin, Mungkin -> Mungkin
+    (Benar, Benar) -> Benar
+    (Salah, Salah) -> Salah
+    (Mungkin, Mungkin) -> Mungkin
+    _ -> Benar
 
-pub fun boolean/(+)(x : boolean, y : boolean) : boolean
+pub fun boolean/(+)(x : boolean, y : boolean) : _ boolean
   boolean/add(x, y)
 
 struct vector3
@@ -74,63 +75,57 @@ pub fun vector3/cmp(ve__derived_cmp_1 : vector3, ve__derived_cmp_2 : vector3)
 pub fun vector3/(<=>)(x : vector3, y : vector3)
   vector3/cmp(x, y)
 
-pub fun vector3/add(ve__derived_add_1 : vector3, ve__derived_add_2 : vector3) : vector3
-  vector3(ve__derived_add_1.x + ve__derived_add_2.x, ve__derived_add_1.y + ve__derived_add_2.y, ve__derived_add_1.v + ve__derived_add_2.v)
+pub fun vector3/add(ve__derived_add_1 : vector3, ve__derived_add_2 : vector3) : _ vector3
+  Vector3(ve__derived_add_1.x + ve__derived_add_2.x, ve__derived_add_1.y + ve__derived_add_2.y, ve__derived_add_1.v + ve__derived_add_2.v)
 
-pub fun vector3/(+)(x : vector3, y : vector3) : vector3
+pub fun vector3/(+)(x : vector3, y : vector3) : _ vector3
   vector3/add(x, y)
 
 struct nelist<a>
   head : a
   tail : list<a>
 
-pub fun nelist/show(ne__derived_show : nelist<a>, ?a/show : a -> e string)
+pub fun nelist/show(ne__derived_show : nelist<a>, ?a/show : a -> _ string)
   "Nelist("
   ++ "head=" ++ ne__derived_show.head.show ++ ", "
   ++ "tail=" ++ ne__derived_show.tail.show
   ++ ")"
 
-pub fun nelist/eq(ne__derived_eq_1 : nelist<a>, ne__derived_eq_2 : nelist<a>, ?a/(==) : (a, a) -> e bool)
+pub fun nelist/eq(ne__derived_eq_1 : nelist<a>, ne__derived_eq_2 : nelist<a>, ?a/(==) : (a, a) -> _ bool)
   ne__derived_eq_1.head == ne__derived_eq_2.head
   && ne__derived_eq_1.tail == ne__derived_eq_2.tail
 
-pub fun nelist/(==)(x : nelist<a>, y : nelist<a>, ?a/(==) : (a, a) -> e bool)
+pub fun nelist/(==)(x : nelist<a>, y : nelist<a>, ?a/(==) : (a, a) -> _ bool)
   nelist/eq(x, y)
 
-pub fun nelist/cmp(ne__derived_cmp_1 : nelist<a>, ne__derived_cmp_2 : nelist<a>, ?a/cmp : (a, a) -> e order)
+pub fun nelist/cmp(ne__derived_cmp_1 : nelist<a>, ne__derived_cmp_2 : nelist<a>, ?a/cmp : (a, a) -> _ order)
   match a/cmp(ne__derived_cmp_1.head, ne__derived_cmp_2.head)
     Lt -> Lt
     Gt -> Gt
     Eq -> list/cmp(ne__derived_cmp_1.tail, ne__derived_cmp_2.tail)
 
-pub fun nelist/(<=>)(x : nelist<a>, y : nelist<a>, ?a/cmp : (a, a) -> e order)
+pub fun nelist/(<=>)(x : nelist<a>, y : nelist<a>, ?a/cmp : (a, a) -> _ order)
   nelist/cmp(x, y)
-
-pub fun nelist/add(ne__derived_add_1 : nelist<a>, ne__derived_add_2 : nelist<a>, ?a/add : (a, a) -> e a) : nelist<a>
-  nelist(ne__derived_add_1.head + ne__derived_add_2.head, ne__derived_add_1.tail + ne__derived_add_2.tail)
-
-pub fun nelist/(+)(x : nelist<a>, y : nelist<a>, ?a/add : (a, a) -> e a) : nelist<a>
-  nelist/add(x, y)
 
 type alist<a, b>
   Nil
   Cons(x : tmap<a, b>, xs : alist<a, b>)
 
-pub fun alist/show(al__derived_show : alist<a, b>, ?a/show : a -> e string, ?b/show : b -> e string)
+pub fun alist/show(al__derived_show : alist<a, b>, ?a/show : a -> _ string, ?b/show : b -> _ string)
   match al__derived_show
     Nil -> "Nil"
     Cons(x, xs) -> "Cons(x=" ++ x.show ++ ", xs=" ++ xs.show ++ ")"
 
-pub fun alist/eq(al__derived_eq_1 : alist<a, b>, al__derived_eq_2 : alist<a, b>, ?a/(==) : (a, a) -> e bool, ?b/(==) : (b, b) -> e bool)
+pub fun alist/eq(al__derived_eq_1 : alist<a, b>, al__derived_eq_2 : alist<a, b>, ?a/(==) : (a, a) -> _ bool, ?b/(==) : (b, b) -> _ bool)
   match (al__derived_eq_1, al__derived_eq_2)
     (Nil, Nil) -> True
     (Cons(al__derived_eq_11, al__derived_eq_12), Cons(al__derived_eq_21, al__derived_eq_22)) -> al__derived_eq_11 == al__derived_eq_21 && alist/eq(al__derived_eq_12, al__derived_eq_22)
     _ -> False
 
-pub fun alist/(==)(x : alist<a, b>, y : alist<a, b>, ?a/(==) : (a, a) -> e bool, ?b/(==) : (b, b) -> e bool)
+pub fun alist/(==)(x : alist<a, b>, y : alist<a, b>, ?a/(==) : (a, a) -> _ bool, ?b/(==) : (b, b) -> _ bool)
   alist/eq(x, y)
 
-pub fun alist/cmp(al__derived_cmp_1 : alist<a, b>, al__derived_cmp_2 : alist<a, b>, ?a/cmp : (a, a) -> e order, ?b/cmp : (b, b) -> e order)
+pub fun alist/cmp(al__derived_cmp_1 : alist<a, b>, al__derived_cmp_2 : alist<a, b>, ?a/cmp : (a, a) -> _ order, ?b/cmp : (b, b) -> _ order)
   match (al__derived_cmp_1, al__derived_cmp_2)
     (Nil, Nil) -> Eq
     (Nil, Cons(al__derived_cmp_21, al__derived_cmp_22)) -> Lt
@@ -139,47 +134,48 @@ pub fun alist/cmp(al__derived_cmp_1 : alist<a, b>, al__derived_cmp_2 : alist<a, 
         Gt -> Gt
         Eq -> alist/cmp(al__derived_cmp_12, al__derived_cmp_22)
 
-pub fun alist/(<=>)(x : alist<a, b>, y : alist<a, b>, ?a/cmp : (a, a) -> e order, ?b/cmp : (b, b) -> e order)
+pub fun alist/(<=>)(x : alist<a, b>, y : alist<a, b>, ?a/cmp : (a, a) -> _ order, ?b/cmp : (b, b) -> _ order)
   alist/cmp(x, y)
 
-pub fun alist/add(al__derived_add_1 : alist<a, b>, al__derived_add_2 : alist<a, b>, ?a/add : (a, a) -> e a, ?b/add : (b, b) -> e b) : alist<a, b>
+pub fun alist/add(al__derived_add_1 : alist<a, b>, al__derived_add_2 : alist<a, b>, ?a/add : (a, a) -> _ a, ?b/add : (b, b) -> _ b) : _ alist<a, b>
   match (al__derived_add_1, al__derived_add_2)
-    Nil, Nil -> Nil
-    Cons(al__derived_add_11, al__derived_add_12), Cons(al__derived_add_11, al__derived_add_12) -> Cons(al__derived_add_11 + al__derived_add_21, alist/add(al__derived_add_12, al__derived_add_22))
+    (Nil, Nil) -> Nil
+    (Cons(al__derived_add_11, al__derived_add_12), Cons(al__derived_add_21, al__derived_add_22)) -> Cons(al__derived_add_11 + al__derived_add_21, alist/add(al__derived_add_12, al__derived_add_22))
+    _ -> Nil
 
-pub fun alist/(+)(x : alist<a, b>, y : alist<a, b>, ?a/add : (a, a) -> e a, ?b/add : (b, b) -> e b) : alist<a, b>
+pub fun alist/(+)(x : alist<a, b>, y : alist<a, b>, ?a/add : (a, a) -> _ a, ?b/add : (b, b) -> _ b) : _ alist<a, b>
   alist/add(x, y)
 
 struct tmap<a, b>
   front : a
   back  : b
 
-pub fun tmap/show(tm__derived_show : tmap<a, b>, ?a/show : a -> e string, ?b/show : b -> e string)
+pub fun tmap/show(tm__derived_show : tmap<a, b>, ?a/show : a -> _ string, ?b/show : b -> _ string)
   "Tmap("
   ++ "front=" ++ tm__derived_show.front.show ++ ", "
   ++ "back=" ++ tm__derived_show.back.show
   ++ ")"
 
-pub fun tmap/eq(tm__derived_eq_1 : tmap<a, b>, tm__derived_eq_2 : tmap<a, b>, ?a/(==) : (a, a) -> e bool, ?b/(==) : (b, b) -> e bool)
+pub fun tmap/eq(tm__derived_eq_1 : tmap<a, b>, tm__derived_eq_2 : tmap<a, b>, ?a/(==) : (a, a) -> _ bool, ?b/(==) : (b, b) -> _ bool)
   tm__derived_eq_1.front == tm__derived_eq_2.front
   && tm__derived_eq_1.back == tm__derived_eq_2.back
 
-pub fun tmap/(==)(x : tmap<a, b>, y : tmap<a, b>, ?a/(==) : (a, a) -> e bool, ?b/(==) : (b, b) -> e bool)
+pub fun tmap/(==)(x : tmap<a, b>, y : tmap<a, b>, ?a/(==) : (a, a) -> _ bool, ?b/(==) : (b, b) -> _ bool)
   tmap/eq(x, y)
 
-pub fun tmap/cmp(tm__derived_cmp_1 : tmap<a, b>, tm__derived_cmp_2 : tmap<a, b>, ?a/cmp : (a, a) -> e order, ?b/cmp : (b, b) -> e order)
+pub fun tmap/cmp(tm__derived_cmp_1 : tmap<a, b>, tm__derived_cmp_2 : tmap<a, b>, ?a/cmp : (a, a) -> _ order, ?b/cmp : (b, b) -> _ order)
   match a/cmp(tm__derived_cmp_1.front, tm__derived_cmp_2.front)
     Lt -> Lt
     Gt -> Gt
     Eq -> b/cmp(tm__derived_cmp_1.back, tm__derived_cmp_2.back)
 
-pub fun tmap/(<=>)(x : tmap<a, b>, y : tmap<a, b>, ?a/cmp : (a, a) -> e order, ?b/cmp : (b, b) -> e order)
+pub fun tmap/(<=>)(x : tmap<a, b>, y : tmap<a, b>, ?a/cmp : (a, a) -> _ order, ?b/cmp : (b, b) -> _ order)
   tmap/cmp(x, y)
 
-pub fun tmap/add(tm__derived_add_1 : tmap<a, b>, tm__derived_add_2 : tmap<a, b>, ?a/add : (a, a) -> e a, ?b/add : (b, b) -> e b) : tmap<a, b>
-  tmap(tm__derived_add_1.front + tm__derived_add_2.front, tm__derived_add_1.back + tm__derived_add_2.back)
+pub fun tmap/add(tm__derived_add_1 : tmap<a, b>, tm__derived_add_2 : tmap<a, b>, ?a/add : (a, a) -> _ a, ?b/add : (b, b) -> _ b) : _ tmap<a, b>
+  Tmap(a/add(tm__derived_add_1.front, tm__derived_add_2.front), b/add(tm__derived_add_1.back, tm__derived_add_2.back))
 
-pub fun tmap/(+)(x : tmap<a, b>, y : tmap<a, b>, ?a/add : (a, a) -> e a, ?b/add : (b, b) -> e b) : tmap<a, b>
+pub fun tmap/(+)(x : tmap<a, b>, y : tmap<a, b>, ?a/add : (a, a) -> _ a, ?b/add : (b, b) -> _ b) : _ tmap<a, b>
   tmap/add(x, y)
 
 struct extra-long-tuple<a, b, c, d, e, f, g, h>
@@ -192,7 +188,7 @@ struct extra-long-tuple<a, b, c, d, e, f, g, h>
   gordon : g
   henry : h
 
-pub fun extra-long-tuple/show(ex__derived_show : extra-long-tuple<a, b, c, d, e, f, g, h>, ?a/show : a -> e string, ?b/show : b -> e string, ?c/show : c -> e string, ?d/show : d -> e string, ?e/show : e -> e string, ?f/show : f -> e string, ?g/show : g -> e string, ?h/show : h -> e string)
+pub fun extra-long-tuple/show(ex__derived_show : extra-long-tuple<a, b, c, d, e, f, g, h>, ?a/show : a -> _ string, ?b/show : b -> _ string, ?c/show : c -> _ string, ?d/show : d -> _ string, ?e/show : e -> _ string, ?f/show : f -> _ string, ?g/show : g -> _ string, ?h/show : h -> _ string)
   "Extra-long-tuple("
   ++ "alice=" ++ ex__derived_show.alice.show ++ ", "
   ++ "bob=" ++ ex__derived_show.bob.show ++ ", "
@@ -204,7 +200,7 @@ pub fun extra-long-tuple/show(ex__derived_show : extra-long-tuple<a, b, c, d, e,
   ++ "henry=" ++ ex__derived_show.henry.show
   ++ ")"
 
-pub fun extra-long-tuple/eq(ex__derived_eq_1 : extra-long-tuple<a, b, c, d, e, f, g, h>, ex__derived_eq_2 : extra-long-tuple<a, b, c, d, e, f, g, h>, ?a/(==) : (a, a) -> e bool, ?b/(==) : (b, b) -> e bool, ?c/(==) : (c, c) -> e bool, ?d/(==) : (d, d) -> e bool, ?e/(==) : (e, e) -> e bool, ?f/(==) : (f, f) -> e bool, ?g/(==) : (g, g) -> e bool, ?h/(==) : (h, h) -> e bool)
+pub fun extra-long-tuple/eq(ex__derived_eq_1 : extra-long-tuple<a, b, c, d, e, f, g, h>, ex__derived_eq_2 : extra-long-tuple<a, b, c, d, e, f, g, h>, ?a/(==) : (a, a) -> _ bool, ?b/(==) : (b, b) -> _ bool, ?c/(==) : (c, c) -> _ bool, ?d/(==) : (d, d) -> _ bool, ?e/(==) : (e, e) -> _ bool, ?f/(==) : (f, f) -> _ bool, ?g/(==) : (g, g) -> _ bool, ?h/(==) : (h, h) -> _ bool)
   ex__derived_eq_1.alice == ex__derived_eq_2.alice
   && ex__derived_eq_1.bob == ex__derived_eq_2.bob
   && ex__derived_eq_1.charlie == ex__derived_eq_2.charlie
@@ -214,10 +210,10 @@ pub fun extra-long-tuple/eq(ex__derived_eq_1 : extra-long-tuple<a, b, c, d, e, f
   && ex__derived_eq_1.gordon == ex__derived_eq_2.gordon
   && ex__derived_eq_1.henry == ex__derived_eq_2.henry
 
-pub fun extra-long-tuple/(==)(x : extra-long-tuple<a, b, c, d, e, f, g, h>, y : extra-long-tuple<a, b, c, d, e, f, g, h>, ?a/(==) : (a, a) -> e bool, ?b/(==) : (b, b) -> e bool, ?c/(==) : (c, c) -> e bool, ?d/(==) : (d, d) -> e bool, ?e/(==) : (e, e) -> e bool, ?f/(==) : (f, f) -> e bool, ?g/(==) : (g, g) -> e bool, ?h/(==) : (h, h) -> e bool)
+pub fun extra-long-tuple/(==)(x : extra-long-tuple<a, b, c, d, e, f, g, h>, y : extra-long-tuple<a, b, c, d, e, f, g, h>, ?a/(==) : (a, a) -> _ bool, ?b/(==) : (b, b) -> _ bool, ?c/(==) : (c, c) -> _ bool, ?d/(==) : (d, d) -> _ bool, ?e/(==) : (e, e) -> _ bool, ?f/(==) : (f, f) -> _ bool, ?g/(==) : (g, g) -> _ bool, ?h/(==) : (h, h) -> _ bool)
   extra-long-tuple/eq(x, y)
 
-pub fun extra-long-tuple/cmp(ex__derived_cmp_1 : extra-long-tuple<a, b, c, d, e, f, g, h>, ex__derived_cmp_2 : extra-long-tuple<a, b, c, d, e, f, g, h>, ?a/cmp : (a, a) -> e order, ?b/cmp : (b, b) -> e order, ?c/cmp : (c, c) -> e order, ?d/cmp : (d, d) -> e order, ?e/cmp : (e, e) -> e order, ?f/cmp : (f, f) -> e order, ?g/cmp : (g, g) -> e order, ?h/cmp : (h, h) -> e order)
+pub fun extra-long-tuple/cmp(ex__derived_cmp_1 : extra-long-tuple<a, b, c, d, e, f, g, h>, ex__derived_cmp_2 : extra-long-tuple<a, b, c, d, e, f, g, h>, ?a/cmp : (a, a) -> _ order, ?b/cmp : (b, b) -> _ order, ?c/cmp : (c, c) -> _ order, ?d/cmp : (d, d) -> _ order, ?e/cmp : (e, e) -> _ order, ?f/cmp : (f, f) -> _ order, ?g/cmp : (g, g) -> _ order, ?h/cmp : (h, h) -> _ order)
   match a/cmp(ex__derived_cmp_1.alice, ex__derived_cmp_2.alice)
     Lt -> Lt
     Gt -> Gt
@@ -241,13 +237,13 @@ pub fun extra-long-tuple/cmp(ex__derived_cmp_1 : extra-long-tuple<a, b, c, d, e,
                                                                                                                 Gt -> Gt
                                                                                                                 Eq -> h/cmp(ex__derived_cmp_1.henry, ex__derived_cmp_2.henry)
 
-pub fun extra-long-tuple/(<=>)(x : extra-long-tuple<a, b, c, d, e, f, g, h>, y : extra-long-tuple<a, b, c, d, e, f, g, h>, ?a/cmp : (a, a) -> e order, ?b/cmp : (b, b) -> e order, ?c/cmp : (c, c) -> e order, ?d/cmp : (d, d) -> e order, ?e/cmp : (e, e) -> e order, ?f/cmp : (f, f) -> e order, ?g/cmp : (g, g) -> e order, ?h/cmp : (h, h) -> e order)
+pub fun extra-long-tuple/(<=>)(x : extra-long-tuple<a, b, c, d, e, f, g, h>, y : extra-long-tuple<a, b, c, d, e, f, g, h>, ?a/cmp : (a, a) -> _ order, ?b/cmp : (b, b) -> _ order, ?c/cmp : (c, c) -> _ order, ?d/cmp : (d, d) -> _ order, ?e/cmp : (e, e) -> _ order, ?f/cmp : (f, f) -> _ order, ?g/cmp : (g, g) -> _ order, ?h/cmp : (h, h) -> _ order)
   extra-long-tuple/cmp(x, y)
 
-pub fun extra-long-tuple/add(ex__derived_add_1 : extra-long-tuple<a, b, c, d, e, f, g, h>, ex__derived_add_2 : extra-long-tuple<a, b, c, d, e, f, g, h>, ?a/add : (a, a) -> e a, ?b/add : (b, b) -> e b, ?c/add : (c, c) -> e c, ?d/add : (d, d) -> e d, ?e/add : (e, e) -> e e, ?f/add : (f, f) -> e f, ?g/add : (g, g) -> e g, ?h/add : (h, h) -> e h) : extra-long-tuple<a, b, c, d, e, f, g, h>
-  extra-long-tuple(ex__derived_add_1.alice + ex__derived_add_2.alice, ex__derived_add_1.bob + ex__derived_add_2.bob, ex__derived_add_1.charlie + ex__derived_add_2.charlie, ex__derived_add_1.daniel + ex__derived_add_2.daniel, ex__derived_add_1.edward + ex__derived_add_2.edward, ex__derived_add_1.frank + ex__derived_add_2.frank, ex__derived_add_1.gordon + ex__derived_add_2.gordon, ex__derived_add_1.henry + ex__derived_add_2.henry)
+pub fun extra-long-tuple/add(ex__derived_add_1 : extra-long-tuple<a, b, c, d, e, f, g, h>, ex__derived_add_2 : extra-long-tuple<a, b, c, d, e, f, g, h>, ?a/add : (a, a) -> _ a, ?b/add : (b, b) -> _ b, ?c/add : (c, c) -> _ c, ?d/add : (d, d) -> _ d, ?e/add : (e, e) -> _ e, ?f/add : (f, f) -> _ f, ?g/add : (g, g) -> _ g, ?h/add : (h, h) -> _ h) : _ extra-long-tuple<a, b, c, d, e, f, g, h>
+  Extra-long-tuple(a/add(ex__derived_add_1.alice, ex__derived_add_2.alice), b/add(ex__derived_add_1.bob, ex__derived_add_2.bob), c/add(ex__derived_add_1.charlie, ex__derived_add_2.charlie), d/add(ex__derived_add_1.daniel, ex__derived_add_2.daniel), e/add(ex__derived_add_1.edward, ex__derived_add_2.edward), f/add(ex__derived_add_1.frank, ex__derived_add_2.frank), g/add(ex__derived_add_1.gordon, ex__derived_add_2.gordon), h/add(ex__derived_add_1.henry, ex__derived_add_2.henry))
 
-pub fun extra-long-tuple/(+)(x : extra-long-tuple<a, b, c, d, e, f, g, h>, y : extra-long-tuple<a, b, c, d, e, f, g, h>, ?a/add : (a, a) -> e a, ?b/add : (b, b) -> e b, ?c/add : (c, c) -> e c, ?d/add : (d, d) -> e d, ?e/add : (e, e) -> e e, ?f/add : (f, f) -> e f, ?g/add : (g, g) -> e g, ?h/add : (h, h) -> e h) : extra-long-tuple<a, b, c, d, e, f, g, h>
+pub fun extra-long-tuple/(+)(x : extra-long-tuple<a, b, c, d, e, f, g, h>, y : extra-long-tuple<a, b, c, d, e, f, g, h>, ?a/add : (a, a) -> _ a, ?b/add : (b, b) -> _ b, ?c/add : (c, c) -> _ c, ?d/add : (d, d) -> _ d, ?e/add : (e, e) -> _ e, ?f/add : (f, f) -> _ f, ?g/add : (g, g) -> _ g, ?h/add : (h, h) -> _ h) : _ extra-long-tuple<a, b, c, d, e, f, g, h>
   extra-long-tuple/add(x, y)
 
 fun bool/dec(lf, rg, ?cond)
@@ -278,8 +274,14 @@ pub fun newtype/cmp(ne__derived_cmp_1 : newtype, ne__derived_cmp_2 : newtype)
 pub fun newtype/(<=>)(x : newtype, y : newtype)
   newtype/cmp(x, y)
 
-pub fun newtype/add(ne__derived_add_1 : newtype, ne__derived_add_2 : newtype) : newtype
-  newtype(ne__derived_add_1.value + ne__derived_add_2.value)
+pub fun newtype/add(ne__derived_add_1 : newtype, ne__derived_add_2 : newtype) : _ newtype
+  Newtype(ne__derived_add_1.value + ne__derived_add_2.value)
 
-pub fun newtype/(+)(x : newtype, y : newtype) : newtype
+pub fun newtype/(+)(x : newtype, y : newtype) : _ newtype
   newtype/add(x, y)
+
+fun example()
+  val a = (+)(33, 18 * 2)
+  a.println
+  val b = append([1,2,3], [4,5,6])
+  b.println

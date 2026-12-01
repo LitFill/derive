@@ -18,7 +18,7 @@ struct nelist<a>
   head : a
   tail : list<a>
 
-// nelist.derive(show, eq, cmp, add)
+// nelist.derive(show, eq, cmp)
 
 type alist<a, b>
   Nil
@@ -56,3 +56,9 @@ fun cek-dec()
 pub value struct newtype(value : int)
 
 // newtype.derive(show, eq, cmp, add)
+
+fun example()
+  val a = (+)(33, 18 * 2)
+  a.println
+  val b = append([1,2,3], [4,5,6])
+  b.println
