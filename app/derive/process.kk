@@ -7,6 +7,7 @@ import util
 
 import app/derive/ast
 import app/derive/syntax
+import app/log
 import app/derive/show
 import app/derive/eq
 import app/derive/cmp
@@ -176,7 +177,7 @@ fun derive-one(st : def-context, k : derivable, ix : int, nm : string) : list<de
         ast/Add -> [DerivedStructDef(sd, ix, sd.add/derive)]
     _ -> []
 
-fun match-step(st : def-context, d : definition, cli : list<derivable>) : (list<definition>, def-context)
+fun match-step(st : def-context, d : definition, cli : list<derivable>)
   match d
     Type-def(td, _) ->
       ([d], Type-context(td))
@@ -187,6 +188,8 @@ fun match-step(st : def-context, d : definition, cli : list<derivable>) : (list<
         if cli.is-empty then ds
         else ds.filter(fn(k) cli.any(fn(c) c.derivable/name == k.derivable/name))
       val derived = requested.flatmap(fn(k) derive-one(st, k, ix, nm))
+      if derived.is-empty && requested.is-empty.not then
+        log-derive-miss(st, ix, nm)
       val leftover =
         if derived.is-empty then [Other(rawline)]
         else
@@ -198,7 +201,16 @@ fun match-step(st : def-context, d : definition, cli : list<derivable>) : (list<
     other ->
       ([other], st)
 
-pub fun match-derive(defs : list<definition>, cli : list<derivable>) : list<definition>
+// A directive that names a derivable but produces nothing: either no type or
+// struct precedes it, or the name does not match the nearest preceding one.
+fun log-derive-miss(st : def-context, ix : int, nm : string)
+  val msg = "line " ++ (ix + 1).show ++ ": // " ++ nm ++ ".derive(...) derives nothing"
+  match st
+    No-context -> log-info(msg ++ ": no type or struct precedes it")
+    Type-context(td) -> log-info(msg ++ ": the preceding type is " ++ td.name)
+    Struct-context(sd) -> log-info(msg ++ ": the preceding struct is " ++ sd.name)
+
+pub fun match-derive(defs : list<definition>, cli : list<derivable>)
   val (_, rev) = defs.foldl((No-context, [])) fn((st, acc), d)
     val (out, next-st) = match-step(st, d, cli)
     (next-st, out.foldl(acc) fn(a, x) Cons(x, a))
