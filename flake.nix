@@ -253,6 +253,25 @@
               -lt "$(grep -n '^)$' unparsed-out.kk | cut -d: -f1)" ] \
               || fail "unparsed block was reordered"
 
+            # `arg: ty` (no space before the colon) parses the same as `arg : ty`
+            cat > nospace.kk <<'EOF'
+            module nospace
+
+            struct point(x: int, y: int)
+
+            // point.derive(show, eq)
+
+            type pair<a>
+              Pair(x: a, y: a)
+
+            // pair.derive(show)
+            EOF
+            $derive -i nospace.kk -o nospace-out.kk
+            has "pub fun point/show" nospace-out.kk
+            has "po__derived_show.x" nospace-out.kk
+            has "pub fun pair/show" nospace-out.kk
+            has "Pair(x, y)" nospace-out.kk
+
             # repeated and comma-separated kinds both select show+eq+cmp+add
             $derive -d show -d eq -d cmp -d add -i "$sample" -o repeated.kk
             diff "$expected" repeated.kk || fail "repeated -d"
