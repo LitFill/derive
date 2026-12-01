@@ -272,6 +272,23 @@
             has "pub fun pair/show" nospace-out.kk
             has "Pair(x, y)" nospace-out.kk
 
+            # a directive that derives nothing is reported at -V and silent otherwise
+            cat > mismatch.kk <<'EOF'
+            module mismatch
+
+            type t
+              A
+              B
+
+            // u.derive(show)
+            EOF
+            $derive -i mismatch.kk -o mismatch-out.kk > mismatch.log
+            [ ! -s mismatch.log ] || fail "mismatch was not silent"
+            $derive -V -i mismatch.kk -o mismatch-v.kk > mismatch-v.log
+            has "derives nothing" mismatch-v.log
+            has "the preceding type is t" mismatch-v.log
+            has "// u.derive(show)" mismatch-out.kk
+
             # repeated and comma-separated kinds both select show+eq+cmp+add
             $derive -d show -d eq -d cmp -d add -i "$sample" -o repeated.kk
             diff "$expected" repeated.kk || fail "repeated -d"
