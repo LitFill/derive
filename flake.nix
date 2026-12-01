@@ -12,7 +12,7 @@
   outputs =
     { self, nixpkgs, ... }:
     let
-      version = "1.3.0";
+      version = "1.4.0";
 
       systems = [
         "x86_64-linux"
@@ -164,7 +164,7 @@
             }
 
             # --version and --list
-            [ "$($derive --version)" = "derive: v1.3.0" ] || fail "--version"
+            [ "$($derive --version)" = "derive: v${version}" ] || fail "--version"
             [ "$($derive --list)" = "show, eq, cmp, add" ] || fail "--list"
             $derive --version > /dev/null
             $derive --list > /dev/null
