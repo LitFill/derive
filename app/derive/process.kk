@@ -122,11 +122,11 @@ fun scan-lines(lines : list<string>, i : int, acc : list<definition>) : <exn, fs
       if is-type then
         match ptype.run(block-text)
           Right(td : type-data) -> Cons(Type-def(td, block-text), acc)
-          Left(_) -> block-lines-rev.foldl(acc) fn(ds, l) Cons(Other(l), ds)
+          Left(_) -> block-lines-rev.foldr(acc) fn(l, ds) Cons(Other(l), ds)
       else
         match pstruct.run(block-text)
           Right(sd : struct-data) -> Cons(Struct-def(sd, block-text), acc)
-          Left(_) -> block-lines-rev.foldl(acc) fn(ds, l) Cons(Other(l), ds)
+          Left(_) -> block-lines-rev.foldr(acc) fn(l, ds) Cons(Other(l), ds)
     scan-lines(lines, j, new-acc)
   else
     match m-derive
