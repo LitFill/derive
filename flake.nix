@@ -20,8 +20,7 @@
         "x86_64-darwin"
         "aarch64-darwin"
       ];
-      forAllSystems = f:
-        nixpkgs.lib.genAttrs systems (system: f nixpkgs.legacyPackages.${system} system);
+      forAllSystems = f: nixpkgs.lib.genAttrs systems (system: f nixpkgs.legacyPackages.${system} system);
 
       # One Koka include directory per dependency. `koki add` writes the
       # lines between the markers below and `koki remove` takes them out;
@@ -29,82 +28,98 @@
       # derived from them, so they cannot drift out of step with each other.
       kokaLibsFor = pkgs: [
         # koki:libs:start
-        "${self.inputs.util-kk.packages.${pkgs.stdenv.hostPlatform.system}.default}/share/koka/${pkgs.koka.version}"
+        "${
+          self.inputs.util-kk.packages.${pkgs.stdenv.hostPlatform.system}.default
+        }/share/koka/${pkgs.koka.version}"
         # koki:libs:end
       ];
 
       # `--include` flags for the compiler.
-      kokaLibArgs = pkgs:
-        builtins.concatStringsSep " " (map (d: "--include=${d}") (kokaLibsFor pkgs));
+      kokaLibArgs = pkgs: builtins.concatStringsSep " " (map (d: "--include=${d}") (kokaLibsFor pkgs));
 
       # The same list as a `koka.json` `include_dirs` array, which is what
       # editors and the Koka language server read.
-      kokaJson = pkgs:
+      kokaJson =
+        pkgs:
         ''{"include_dirs":[${builtins.concatStringsSep "," (map (d: "\"${d}\"") (kokaLibsFor pkgs))}]}'';
       # The one derivation; packages, apps and checks all point at it, so the
       # build recipe lives in a single place.
-      mkDerive = pkgs: pkgs.stdenv.mkDerivation {
-        pname = "derive";
-        version = version;
-        src = pkgs.lib.cleanSourceWith {
-          src = self;
-          filter = path: type:
-            let base = baseNameOf (toString path);
-            in !(builtins.elem base [ "result" "koka.json" ".koka" ]);
+      mkDerive =
+        pkgs:
+        pkgs.stdenv.mkDerivation {
+          pname = "derive";
+          version = version;
+          src = pkgs.lib.cleanSourceWith {
+            src = self;
+            filter =
+              path: type:
+              let
+                base = baseNameOf (toString path);
+              in
+              !(builtins.elem base [
+                "result"
+                "koka.json"
+                ".koka"
+              ]);
+          };
+
+          nativeBuildInputs = with pkgs; [
+            koka
+            stdenv.cc # koka shells out to a C compiler for codegen
+          ];
+
+          strictDeps = true;
+
+          buildPhase = ''
+            runHook preBuild
+            substituteInPlace app/version.kk --replace '@VERSION@' '${version}'
+            koka -o derive -O1 ${kokaLibArgs pkgs} app/main.kk
+            runHook postBuild
+          '';
+
+          installPhase = ''
+            runHook preInstall
+            install -Dm755 derive $out/bin/derive
+            runHook postInstall
+          '';
+
+          meta = with pkgs.lib; {
+            description = "CLI for deriving some useful functions for Koka types and structs";
+            mainProgram = "derive";
+            platforms = platforms.unix;
+          };
         };
-
-        nativeBuildInputs = with pkgs; [
-          koka
-          stdenv.cc # koka shells out to a C compiler for codegen
-        ];
-
-        strictDeps = true;
-
-        buildPhase = ''
-          runHook preBuild
-          substituteInPlace app/version.kk --replace '@VERSION@' '${version}'
-          koka -o derive ${kokaLibArgs pkgs} app/main.kk
-          runHook postBuild
-        '';
-
-        installPhase = ''
-          runHook preInstall
-          install -Dm755 derive $out/bin/derive
-          runHook postInstall
-        '';
-
-        meta = with pkgs.lib; {
-          description = "CLI for deriving some useful functions for Koka types and structs";
-          mainProgram = "derive";
-          platforms = platforms.unix;
-        };
-      };
-
     in
     {
 
-      packages = forAllSystems (pkgs: system:
+      packages = forAllSystems (
+        pkgs: system:
         let
           derive = mkDerive pkgs;
         in
         {
           inherit derive;
           default = derive;
-        });
+        }
+      );
 
-      apps = forAllSystems (pkgs: system: {
-        default = {
-          type = "app";
-          program = "${self.packages.${system}.derive}/bin/derive";
-        };
-      });
+      apps = forAllSystems (
+        pkgs: system: {
+          default = {
+            type = "app";
+            program = "${self.packages.${system}.derive}/bin/derive";
+          };
+        }
+      );
 
-      devShells = forAllSystems (pkgs: system: {
-        default = pkgs.mkShell {
-          packages = [ pkgs.koka ];
-          shellHook = "printf '%s\\n' '${kokaJson pkgs}' > \"$PWD/koka.json\"";
-        };
-      });
+      devShells = forAllSystems (
+        pkgs: system: {
+          default = pkgs.mkShell {
+            packages = [ pkgs.koka ];
+            shellHook = "printf '%s\\n' '${kokaJson pkgs}' > \"$PWD/koka.json\"";
+          };
+        }
+      );
 
       # End-to-end regression check: deriving sample.kk must reproduce
       # the checked-in sample-derived.kk byte for byte.
@@ -116,8 +131,7 @@
             touch $out
           '';
 
-        derive-cli = pkgs.runCommand "derive-cli" { nativeBuildInputs = [ pkgs.diffutils ]; }
-          ''
+          derive-cli = pkgs.runCommand "derive-cli" { nativeBuildInputs = [ pkgs.diffutils ]; } ''
             set -euo pipefail
 
             derive=${self.packages.${system}.derive}/bin/derive
@@ -259,6 +273,7 @@
 
             touch $out
           '';
-      });
+        }
+      );
     };
 }
