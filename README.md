@@ -9,6 +9,12 @@ Currently supports:
 - Show: by `pub fun type-name/show(t : type-name) // : string` (maybe \<div>)
 - Eq: by `pub fun type-name/eq(t1, t2) // : bool` (maybe \<div>), and operator (==)
 - Cmp: by `pub fun type-name/cmp(t1, t2) : order`, and operator (`<=>`). Constructors are ordered by declaration; struct fields are compared left to right with short-circuit on non-`Eq`.
+- Add: by `pub fun type-name/add(x, y) : type-name`, and operator (`+`). Fields are added pairwise; a field whose type is a type variable uses that variable's `?a/add` constraint.
+
+A directive applies to the nearest preceding `type` or `struct`, so it goes **after** the
+definition -- blank lines, other comments and functions in between are fine. A directive
+before any definition, or one whose name does not match, derives nothing and is left
+untouched; `-V` says which.
 
 ## Usage
 
@@ -19,7 +25,7 @@ Usage: derive [options] FILE
 Options:
  -i<file>             --input=file                                      Input file, could also be given as FILE
  -o<file>             --output=file                                     Output file (defaults to the input file)
- -d<kinds> -c<kinds>  --derivable=kinds --deriving=kinds --class=kinds  Comma-separated kinds: show, eq, cmp (repeatable)
+ -d<kinds> -c<kinds>  --derivable=kinds --deriving=kinds --class=kinds  Comma-separated kinds: show, eq, cmp, add (repeatable)
  -V[N]                --verbose[=N]                                     Verbose output (N: 1 info, 2 debug, 3 trace)
  -q                   --quiet                                           Errors only
  -r                   --dry-run                                         Print result without writing
