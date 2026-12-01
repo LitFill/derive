@@ -6,6 +6,7 @@ import std/os/path
 
 import app/cli
 import app/derive
+import app/log
 import app/version
 
 extern set-exit-code( code : int ) : () {
