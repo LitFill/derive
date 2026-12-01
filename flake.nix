@@ -12,7 +12,7 @@
   outputs =
     { self, nixpkgs, ... }:
     let
-      version = "1.4.1";
+      version = "1.4.2";
 
       systems = [
         "x86_64-linux"
