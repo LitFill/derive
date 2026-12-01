@@ -20,7 +20,7 @@ fun is-keyword(s : string) : bool
 // Pastikan nama bukan merupakan bagian dari kata kunci (keywords)
 fun name-p ()
   with lex
-  val nm = none-of-many1(" \r\t\n\"'()<>,.")
+  val nm = none-of-many1(" \r\t\n\"'()<>,.:")
   if nm.is-keyword then
     fail("tidak boleh menggunakan kata kunci sebagai nama: " ++ nm)
   nm
