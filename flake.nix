@@ -229,6 +229,30 @@
             has "po__derived_show.x" defaults-out.kk
             has "po__derived_show.y" defaults-out.kk
 
+            # a block the parser cannot handle is emitted verbatim, in its
+            # original line order (it used to come out reversed)
+            cat > unparsed.kk <<'EOF'
+            module unparsed
+
+            struct t(
+              x : int,
+              y : int,
+            )
+
+            // t.derive(show)
+            EOF
+            $derive -i unparsed.kk -o unparsed-out.kk
+            has "// t.derive(show)" unparsed-out.kk
+            [ "$(grep -n '^struct t($' unparsed-out.kk | cut -d: -f1)" \
+              -lt "$(grep -n '^  x : int,$' unparsed-out.kk | cut -d: -f1)" ] \
+              || fail "unparsed block was reordered"
+            [ "$(grep -n '^  x : int,$' unparsed-out.kk | cut -d: -f1)" \
+              -lt "$(grep -n '^  y : int,$' unparsed-out.kk | cut -d: -f1)" ] \
+              || fail "unparsed block was reordered"
+            [ "$(grep -n '^  y : int,$' unparsed-out.kk | cut -d: -f1)" \
+              -lt "$(grep -n '^)$' unparsed-out.kk | cut -d: -f1)" ] \
+              || fail "unparsed block was reordered"
+
             # repeated and comma-separated kinds both select show+eq+cmp+add
             $derive -d show -d eq -d cmp -d add -i "$sample" -o repeated.kk
             diff "$expected" repeated.kk || fail "repeated -d"
