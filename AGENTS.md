@@ -33,3 +33,4 @@ byte-preserving source-to-source) → generators in `app/derive/`
   duplicates previously produced invalid duplicate definitions.
 - `cmp` emits only the `(<=>)` operator; `<`, `<=`, `>`, `>=`, `==`, `!=` resolve generically via std `default/cmp` operators from `type/cmp` alone. Do not generate per-type comparison wrappers.
 - Koka has no traits; dispatch is naming convention (`type/show`, `x.show`). Function/tuple-typed fields parse to an empty-name type sentinel — generators must never emit it as a type name.
+- consult \~/Proyek/koka/KOKA.md document if ever unsure about koka.
