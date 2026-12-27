@@ -108,6 +108,10 @@
           default = {
             type = "app";
             program = "${self.packages.${system}.derive}/bin/derive";
+            meta = {
+              description = "CLI for deriving useful functions for Koka types and structs";
+              mainProgram = "derive";
+            };
           };
         }
       );
@@ -138,7 +142,7 @@
             touch $out
           '';
 
-          derive-cli = pkgs.runCommand "derive-cli" { nativeBuildInputs = [ pkgs.diffutils ]; } ''
+          derive-cli = pkgs.runCommand "derive-cli" { nativeBuildInputs = [ pkgs.diffutils pkgs.koka ]; } ''
             set -euo pipefail
 
             derive=${self.packages.${system}.derive}/bin/derive
@@ -337,6 +341,66 @@
             touch blocker
             expect-exit 1 "$derive" -i "$sample" -o "$work/blocker/out.kk"
             has "unable to write text file" last.log
+            # regression: cross-constructor add fallback must compile
+            cat > shape.kk <<'EOF'
+            module shape
+            pub type shape
+              Rect(w : int, h : int)
+              Dot
+            // shape.derive(add)
+            pub fun main()
+              ()
+            EOF
+            $derive -i shape.kk -o shape-out.kk
+            cp shape-out.kk shape.kk
+            HOME=$TMPDIR koka -c shape.kk > shape-build.log 2>&1 || fail "shape add fallback does not compile"
+
+            # fn-typed field: cmp uses the operator form, never a bare /cmp call
+            cat > fnfield.kk <<'EOF'
+            module fnfield
+            pub type withfn
+              Mk(f : int -> string)
+            // withfn.derive(cmp)
+            EOF
+            $derive -i fnfield.kk -o fnfield-out.kk
+            has "(wi__derived_cmp_11 <=> wi__derived_cmp_21)" fnfield-out.kk
+            hasnt "-> /cmp(" fnfield-out.kk
+            hasnt "match /cmp(" fnfield-out.kk
+
+            # duplicated kinds / directives generate each function once
+            cat > dup.kk <<'EOF'
+            module dup
+            pub type tt
+              Aone
+              Bone
+            // tt.derive(show, show)
+            // tt.derive(show)
+            EOF
+            $derive -i dup.kk -o dup-out.kk
+            [ "$(grep -c 'pub fun tt/show' dup-out.kk)" = 1 ] || fail "duplicate show generated"
+
+            # spelling variants: double-space pub, kind tyvar, no-space directive
+            cat > spell.kk <<'EOF'
+            module spell
+            pub  type tt<a :: V>
+              Mk(x : a)
+            //tt.derive(show)
+            EOF
+            $derive -i spell.kk -o spell-out.kk
+            has "pub fun tt/show" spell-out.kk
+
+            # extra positionals and -i plus FILE are errors
+            expect-exit 1 "$derive" dup.kk spell.kk
+            expect-exit 1 "$derive" -i dup.kk spell.kk
+
+            # abbreviated long flag with separated value
+            $derive --inp "$sample" -o abbrev.kk
+            diff "$expected" abbrev.kk || fail "abbreviated --inp"
+
+            # trace level exists at -V3 and the result dump moved there
+            $derive -V3 -i "$sample" -o v3.kk > v3.log
+            has "[ trace ]" v3.log
+            hasnt "[ trace ]" v2.log
 
             touch $out
           '';

@@ -9,7 +9,7 @@ Currently supports:
 - Show: by `pub fun type-name/show(t : type-name) // : string` (maybe \<div>)
 - Eq: by `pub fun type-name/eq(t1, t2) // : bool` (maybe \<div>), and operator (==)
 - Cmp: by `pub fun type-name/cmp(t1, t2) : order`, and operator (`<=>`). Constructors are ordered by declaration; struct fields are compared left to right with short-circuit on non-`Eq`.
-- Add: by `pub fun type-name/add(x, y) : type-name`, and operator (`+`). Fields are added pairwise; a field whose type is a type variable uses that variable's `?a/add` constraint.
+- Add: by `pub fun type-name/add(x, y) : type-name`, and operator (`+`). Fields are added pairwise; a field whose type is a type variable uses that variable's `?a/add` constraint. Adding values of different constructors has no meaningful definition, so the cross-constructor case returns the first operand unchanged.
 
 A directive applies to the nearest preceding `type` or `struct`, so it goes **after** the
 definition -- blank lines, other comments and functions in between are fine. A directive

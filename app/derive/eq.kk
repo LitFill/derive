@@ -9,11 +9,10 @@ import util
 //========================================
 
 fun derive-eq-header(nm : string, tvs : list<string>)
-  val short-name' = nm.slice.take(2).string || "x"
-  val short-name = short-name' ++ "__derived_eq"
+  val short-name = nm.derived-short("eq")
   val arg1 = short-name ++ "_1"
   val arg2 = short-name ++ "_2"
-  val type-name = nm.Ty(tvs.map(Ty(_, []))).to-name
+  val type-name = nm.type-name-of(tvs)
   val constraints =
     if tvs.is-empty then "" else
       ", " ++ tvs.map("?%1/(==) : (%1, %1) -> _ bool"%^[_]).join(", ")
@@ -25,7 +24,7 @@ fun derive-eq-header(nm : string, tvs : list<string>)
   ]
 
 fun derive-eq-op-header(nm : string, tvs : list<string>)
-  val type-name = nm.Ty(tvs.map(Ty(_, []))).to-name
+  val type-name = nm.type-name-of(tvs)
   val constraints =
     if tvs.is-empty then "" else
       ", " ++ tvs.map("?%1/(==) : (%1, %1) -> _ bool"%^[_]).join(", ")
@@ -33,15 +32,11 @@ fun derive-eq-op-header(nm : string, tvs : list<string>)
   "pub fun %1/(==)(x : %2, y : %2%3)\n"%^[ nm, type-name, constraints ]
 
 pub fun type-data/eq/derive(Type-data(nm, tvs, tcs))
-  val short-name' = nm.slice.take(2).string || "x"
-  val short-name = short-name' ++ "__derived_eq"
+  val short-name = nm.derived-short("eq")
   val arg1 = short-name ++ "_1"
   val arg2 = short-name ++ "_2"
   val header = derive-eq-header(nm, tvs)
   val op-header = derive-eq-op-header(nm, tvs)
-  fun make-var-list(n : int, pre : string) : string
-    if n == 0 then "" else
-      list(1, n, fn(i : int) pre ++ i.show).join(", ")
   fun var-cmp(i : int, field-ty : ty) : string
     val xi = arg1 ++ i.show
     val yi = arg2 ++ i.show
@@ -55,8 +50,8 @@ pub fun type-data/eq/derive(Type-data(nm, tvs, tcs))
   fun make-branch(c : type-con)
     val args = c.type-con/args
     val n = args.length
-    val xs = make-var-list(n, arg1)
-    val ys = make-var-list(n, arg2)
+    val xs = var-list(n, arg1)
+    val ys = var-list(n, arg2)
     val pat = if n == 0
       then "(%1, %1)"%^[c.name]
       else "(%1(%2), %1(%3))"%^[c.name, xs, ys]
@@ -72,8 +67,7 @@ pub fun type-data/eq/derive(Type-data(nm, tvs, tcs))
   ++ "  %1/eq(x, y)"%^[nm]
 
 pub fun struct-data/eq/derive(Struct-data(nm, tvs, fs))
-  val short-name' = nm.slice.take(2).string || "x"
-  val short-name = short-name' ++ "__derived_eq"
+  val short-name = nm.derived-short("eq")
   val arg1 = short-name ++ "_1"
   val arg2 = short-name ++ "_2"
   val header = derive-eq-header(nm, tvs)

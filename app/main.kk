@@ -27,14 +27,16 @@ type cli-action
   Process(flag : myflags)
 
 fun classify-flags(flag : myflags) : cli-action
-  if flag.version then
+  // Errors first: `--version a.kk b.kk` is a usage error, not a silent
+  // version print that swallows the extra-argument complaint.
+  if flag.errors.is-nil.not then
+    Usage-error(flag.errors)
+  elif flag.version then
     Show-version
   elif flag.help then
     Show-help
   elif flag.list then
     Show-list
-  elif flag.errors.is-nil.not then
-    Usage-error(flag.errors)
   elif flag.input.is-empty then
     Usage-error([ "no input file specified" ])
   else
@@ -66,9 +68,9 @@ fun handle-args(argv : list<string>)
         log-info("Received the flags: " ++ flag'.show)
       log-info("Processing " ++ flag.input ++ "...")
       val result = process-file(flag'.input, flag'.derivables)
-      log-debug("Result (" ++ flag'.output ++ "):")
+      log-trace("Result (" ++ flag'.output ++ "):")
       result.lines.foreach-indexed fn(ix, l)
-        log-debug(ix.show.pad-left(4) ++ " | " ++ l)
+        log-trace(ix.show.pad-left(4) ++ " | " ++ l)
       if flag'.dry-run then
         result.print
       else

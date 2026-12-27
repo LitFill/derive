@@ -8,9 +8,8 @@ import util
 //========================================
 
 fun derive-show-header(nm : string, tvs : list<string>)
-  val short-name' = nm.slice.take(2).string || "x"
-  val short-name = short-name' ++ "__derived_show"
-  val type-name  = nm.Ty(tvs.map(Ty(_, []))).to-name
+  val short-name = nm.derived-short("show")
+  val type-name  = nm.type-name-of(tvs)
   val constraints =
     if tvs.is-empty then "" else
       ", " ++ tvs.map(fn(tv) "?%1/show : %1 -> _ string"%^[tv]).join(", ")

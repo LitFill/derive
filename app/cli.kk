@@ -137,12 +137,30 @@ val flags-with-optional-value : list<string>
 fun attach-value(flag : string, value : string) : string
   if flag.starts-with("--").is-just then flag ++ "=" ++ value else flag ++ value
 
+// True when `flag` is an unambiguous abbreviation of exactly one candidate
+// long name, so `--inp file.kk` attaches like `--input file.kk`. Ambiguous
+// stems (`--d` for derivable/deriving) do not attach.
+val all-long-names = ["input", "output", "derivable", "deriving", "class", "verbose", "quiet", "dry-run", "list", "version", "help"]
+
+fun unique-long-name(flag : string)
+  if flag.starts-with("--").is-just then
+    val stem = flag.slice.drop(2).string
+    match all-long-names.filter(fn(c) c.starts-with(stem).is-just)
+      Cons(name, Nil) -> Just(name)
+      _ -> Nothing
+  else Nothing
+
+fun long-match-in(flag : string, names : list<string>)
+  match flag.unique-long-name
+    Just(n) -> names.contains(n)
+    Nothing -> False
+
 fun takes-next-arg(flag : string, next : string) : bool
-  if flags-with-optional-value.contains(flag) then
+  if flags-with-optional-value.contains(flag) || flag.long-match-in(["verbose"]) then
     // `-V` is valid on its own, so only swallow the next argument when it
     // really is a level: `derive -V -r f.kk` keeps -r a flag.
     next.parse-int.is-just
-  elif flags-with-required-value.contains(flag) then
+  elif flags-with-required-value.contains(flag) || flag.long-match-in(["input", "output", "derivable", "deriving", "class"]) then
     // Likewise `-i -r` keeps -r a flag; a file name that starts with a dash
     // has to be written attached, as `-i-weird.kk` or `--input=-weird.kk`.
     next.starts-with("-").is-just.not
@@ -174,9 +192,16 @@ pub fun parse-args(args : list<string>) : myflags
   // argument is the first one, so put them back in command-line order.
   val f = parsed(errors=errs.reverse ++ parsed.errors)
   // A bare FILE stands in for -i, and the output defaults to whatever the
-  // input ended up being, however it was named.
-  val g = match positional.reverse
-           Cons(file, _) -> if f.input.is-empty then f(input=file) else f
+  // input ended up being, however it was named. A second positional, or a
+  // positional alongside -i, is an error rather than silently ignored.
+  val pos = positional.reverse
+  val g0 = match pos
+           Cons(file, _) -> if f.input.is-empty then f(input=file)
+                            else f(errors=Cons("unexpected argument: " ++ file, f.errors))
            Nil           -> f
+  val extras = match pos
+                 Cons(_, rest) -> rest.map(fn(x) "unexpected argument: " ++ x)
+                 Nil -> []
+  val g = g0(errors=g0.errors ++ extras)
   if g.output.is-empty then g(output=g.input) else g
 

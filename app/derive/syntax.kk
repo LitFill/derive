@@ -126,6 +126,16 @@ fun pty()
   else
     atom
 
+// A type variable, optionally kind-annotated (`a :: V`); the kind is
+// irrelevant for deriving and is discarded.
+fun ptyvar()
+  val nm = name-p()
+  if peek-string("::") then
+    token("::")
+    pty()
+    ()
+  nm
+
 fun comma() token(",")
 
 fun pty-atom()
@@ -175,11 +185,14 @@ pub fun ptype()
   val name = name-p()
   val tyargs = [].optional
       token("<")
-      val args = name-p.sep-by(comma)
+      val args = ptyvar.sep-by(comma)
       token(">")
       args
   val tycons = many(ptycon)
-  mk-type-data()
+  // A truncated block (e.g. tab-indented constructors the scanner stopped
+  // at) must not parse as a zero-constructor type: that would generate a
+  // match with no arms. Fail so the block is kept verbatim instead.
+  if tycons.is-empty then fail("type without constructors") else mk-type-data()
 
 fun ptycon()
   val name = name-p()
@@ -197,7 +210,7 @@ pub fun pstruct()
   val tyargs =
       with [].optional
       token("<")
-      val args = name-p.sep-by(comma)
+      val args = ptyvar.sep-by(comma)
       token(">")
       args
   val fields = pparamfield || ({many(pfield-line)})

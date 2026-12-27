@@ -15,11 +15,10 @@ import util
 // a value of an earlier-declared constructor is Lt a value of a later one.
 
 fun cmp-header(nm : string, tvs : list<string>) : string
-  val short-name' = nm.slice.take(2).string || "x"
-  val short-name = short-name' ++ "__derived_cmp"
+  val short-name = nm.derived-short("cmp")
   val arg1 = short-name ++ "_1"
   val arg2 = short-name ++ "_2"
-  val type-name = nm.Ty(tvs.map(Ty(_, []))).to-name
+  val type-name = nm.type-name-of(tvs)
   val constraints =
     if tvs.is-empty then "" else
       ", " ++ tvs.map("?%1/cmp : (%1, %1) -> _ order"%^[_]).join(", ")
@@ -31,7 +30,7 @@ fun cmp-header(nm : string, tvs : list<string>) : string
   ]
 
 fun cmp-op-header(nm : string, tvs : list<string>) : string
-  val type-name = nm.Ty(tvs.map(Ty(_, []))).to-name
+  val type-name = nm.type-name-of(tvs)
   val constraints =
     if tvs.is-empty then "" else
       ", " ++ tvs.map("?%1/cmp : (%1, %1) -> _ order"%^[_]).join(", ")
@@ -42,8 +41,11 @@ fun cmp-op-header(nm : string, tvs : list<string>) : string
 // via the `?a/cmp` constraint; for a concrete type it calls that type's cmp.
 // `x` and `y` are the already-built variable references for the field.
 fun field-cmp(nm : string, x : string, y : string, fty : ty) : string
-  val ty-name = if fty.name == nm then nm else fty.name
-  "%1/cmp(%2, %3)"%^[ty-name, x, y]
+  // Function/tuple field types parse to the empty-name sentinel; calling
+  // `/cmp` on them is a syntax error, so use the operator form instead.
+  if fty.name.is-empty
+    then "(%1 <=> %2)"%^[x, y]
+    else "%1/cmp(%2, %3)"%^[fty.name, x, y]
 
 // Wrap a comparison so that only Eq falls through to `rest`.
 // `rest` may be multi-line (a nested match); its continuation lines are
@@ -84,8 +86,7 @@ fun field-ref(arg1 : string, arg2 : string) : ((int, field) -> (string, string))
   fn(_, f) (arg1 ++ "." ++ f.name, arg2 ++ "." ++ f.name)
 
 pub fun type-data/cmp/derive(Type-data(nm, tvs, tcs))
-  val short-name' = nm.slice.take(2).string || "x"
-  val short-name = short-name' ++ "__derived_cmp"
+  val short-name = nm.derived-short("cmp")
   val arg1 = short-name ++ "_1"
   val arg2 = short-name ++ "_2"
   val header = cmp-header(nm, tvs)
@@ -127,8 +128,7 @@ pub fun type-data/cmp/derive(Type-data(nm, tvs, tcs))
   ]
 
 pub fun struct-data/cmp/derive(Struct-data(nm, tvs, fs))
-  val short-name' = nm.slice.take(2).string || "x"
-  val short-name = short-name' ++ "__derived_cmp"
+  val short-name = nm.derived-short("cmp")
   val arg1 = short-name ++ "_1"
   val arg2 = short-name ++ "_2"
   val header = cmp-header(nm, tvs)

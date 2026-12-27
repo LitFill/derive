@@ -15,11 +15,10 @@ import util
 // Self-referential fields use the type's own derived add.
 
 fun derive-add-header(nm : string, tvs : list<string>)
-  val short-name' = nm.slice.take(2).string || "x"
-  val short-name = short-name' ++ "__derived_add"
+  val short-name = nm.derived-short("add")
   val arg1 = short-name ++ "_1"
   val arg2 = short-name ++ "_2"
-  val type-name = nm.Ty(tvs.map(Ty(_, []))).to-name
+  val type-name = nm.type-name-of(tvs)
   val constraints =
     if tvs.is-empty then "" else
       ", " ++ tvs.map("?%1/add : (%1, %1) -> _ %1"%^[_]).join(", ")
@@ -31,7 +30,7 @@ fun derive-add-header(nm : string, tvs : list<string>)
   ]
 
 fun derive-add-op-header(nm : string, tvs : list<string>)
-  val type-name = nm.Ty(tvs.map(Ty(_, []))).to-name
+  val type-name = nm.type-name-of(tvs)
   val constraints =
     if tvs.is-empty then "" else
       ", " ++ tvs.map("?%1/add : (%1, %1) -> _ %1"%^[_]).join(", ")
@@ -39,15 +38,11 @@ fun derive-add-op-header(nm : string, tvs : list<string>)
   "pub fun %1/(+)(x : %2, y : %2%3) : _ %2\n"%^[nm, type-name, constraints]
 
 pub fun type-data/add/derive(Type-data(nm, tvs, tcs))
-  val short-name' = nm.slice.take(2).string || "x"
-  val short-name = short-name' ++ "__derived_add"
+  val short-name = nm.derived-short("add")
   val arg1 = short-name ++ "_1"
   val arg2 = short-name ++ "_2"
   val header = derive-add-header(nm, tvs)
   val op-header = derive-add-op-header(nm, tvs)
-  fun make-var-list(n : int, pre : string) : string
-    if n == 0 then "" else
-      list(1, n, fn(i : int) pre ++ i.show).join(", ")
   fun var-add(i : int, field-ty : ty) : string
     val xi = arg1 ++ i.show
     val yi = arg2 ++ i.show
@@ -60,8 +55,8 @@ pub fun type-data/add/derive(Type-data(nm, tvs, tcs))
   fun make-branch(c : type-con)
     val args = c.type-con/args
     val n = args.length
-    val xs = make-var-list(n, arg1)
-    val ys = make-var-list(n, arg2)
+    val xs = var-list(n, arg1)
+    val ys = var-list(n, arg2)
     val pat = if n == 0
       then "(%1, %1)"%^[c.name]
       else "(%1(%2), %1(%3))"%^[c.name, xs, ys]
@@ -70,25 +65,20 @@ pub fun type-data/add/derive(Type-data(nm, tvs, tcs))
       else "%1(%2)"%^[c.name, make-var-add(n, args)]
     "    %1 -> %2"%^[pat, body]
 
-  // Fallback: first constructor's body, so the match is exhaustive and total.
-  val fallback = match tcs
-    Cons(c, _) ->
-      val args = c.type-con/args
-      if args.length == 0 then c.type-con/name
-      else "%1(%2)"%^[c.type-con/name, make-var-add(args.length, args)]
-    Nil -> ""
-
+  // Fallback: cross-constructor pairs have no meaningful sum. The branch
+  // pattern variables are not in scope in the wildcard arm (an earlier
+  // version referenced them and generated unbound identifiers), so return
+  // the first operand unchanged to keep the match exhaustive and total.
   header
   ++ "  match (%1, %2)\n"%^[arg1, arg2]
   ++ tcs.map(make-branch).join("\n") ++ "\n"
-  ++ "    _ -> " ++ fallback ++ "\n"
+  ++ "    _ -> " ++ arg1 ++ "\n"
   ++ "\n"
   ++ op-header
   ++ "  %1/add(x, y)"%^[nm]
 
 pub fun struct-data/add/derive(Struct-data(nm, tvs, fs))
-  val short-name' = nm.slice.take(2).string || "x"
-  val short-name = short-name' ++ "__derived_add"
+  val short-name = nm.derived-short("add")
   val arg1 = short-name ++ "_1"
   val arg2 = short-name ++ "_2"
   val header = derive-add-header(nm, tvs)

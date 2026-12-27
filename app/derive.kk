@@ -3,6 +3,7 @@
 module app/derive
 
 pub import app/derive/ast
+pub import app/derive/add
 pub import app/derive/show
 pub import app/derive/eq
 pub import app/derive/cmp

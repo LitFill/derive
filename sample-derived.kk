@@ -38,7 +38,7 @@ pub fun boolean/add(bo__derived_add_1 : boolean, bo__derived_add_2 : boolean) : 
     (Benar, Benar) -> Benar
     (Salah, Salah) -> Salah
     (Mungkin, Mungkin) -> Mungkin
-    _ -> Benar
+    _ -> bo__derived_add_1
 
 pub fun boolean/(+)(x : boolean, y : boolean) : _ boolean
   boolean/add(x, y)
@@ -141,7 +141,7 @@ pub fun alist/add(al__derived_add_1 : alist<a, b>, al__derived_add_2 : alist<a, 
   match (al__derived_add_1, al__derived_add_2)
     (Nil, Nil) -> Nil
     (Cons(al__derived_add_11, al__derived_add_12), Cons(al__derived_add_21, al__derived_add_22)) -> Cons(al__derived_add_11 + al__derived_add_21, alist/add(al__derived_add_12, al__derived_add_22))
-    _ -> Nil
+    _ -> al__derived_add_1
 
 pub fun alist/(+)(x : alist<a, b>, y : alist<a, b>, ?a/add : (a, a) -> _ a, ?b/add : (b, b) -> _ b) : _ alist<a, b>
   alist/add(x, y)

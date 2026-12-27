@@ -98,12 +98,18 @@ pub fun struct-data/show(Struct-data(nm : string, tvs : list<string>, fs : list<
   ]
 
 //========================================
-// DSLs
+// Shared generator helpers
 //========================================
 
-pub fun mk-type-rank1(nm, cons)
-  nm.Type-data([], cons)
+// `boolean<a, b>`
+pub fun type-name-of(nm : string, tvs)
+  nm.Ty(tvs.map(Ty(_, []))).to-name
 
-pub fun nullary/ty-con(nm) nm.Type-con([])
-pub fun unary/ty-con(nm, arg) nm.Type-con([arg])
-pub fun binary/ty-con(nm, arg1, arg2) nm.Type-con([arg1, arg2])
+// Bound-variable prefix a generator uses for its parameters, e.g.
+// `bo__derived_show` for type `boolean`.
+pub fun derived-short(nm : string, suffix : string)
+  (nm.slice.take(2).string || "x") ++ "__derived_" ++ suffix
+
+// `pre1, pre2, ...` for a constructor pattern of arity n.
+pub fun var-list(n : int, pre : string) : string
+  if n == 0 then "" else list(1, n, fn(i : int) pre ++ i.show).join(", ")
