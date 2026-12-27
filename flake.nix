@@ -355,6 +355,31 @@
             cp shape-out.kk shape.kk
             HOME=$TMPDIR koka -c shape.kk > shape-build.log 2>&1 || fail "shape add fallback does not compile"
 
+            # regression: derived cmp is total on reverse constructor pairs,
+            # and std generic cmp operators resolve from cmp alone
+            cat > cmprun.kk <<'EOF'
+            module cmprun
+            pub type thing
+              Alpha
+              Beta(n : int)
+              Gamma
+            // thing.derive(cmp)
+            pub fun main()
+              (Gamma > Beta(3)).println
+              (Alpha < Gamma).println
+              ((Gamma <=> Alpha) == Gt).println
+              (Beta(1) == Beta(1)).println
+            EOF
+            $derive -i cmprun.kk -o cmprun-out.kk
+            has "_ -> Gt" cmprun-out.kk
+            cp cmprun-out.kk cmprun.kk
+            HOME=$TMPDIR koka -c cmprun.kk > cmprun-build.log 2>&1 || fail "cmprun does not compile"
+            cmprun_out=$(.koka/v3.2.9/*/cmprun__main) || fail "cmprun crashed (cmp not total?)"
+            [ "$cmprun_out" = "True
+            True
+            True
+            True" ] || fail "cmprun output: $cmprun_out"
+
             # fn-typed field: cmp uses the operator form, never a bare /cmp call
             cat > fnfield.kk <<'EOF'
             module fnfield

@@ -29,6 +29,7 @@ pub fun boolean/cmp(bo__derived_cmp_1 : boolean, bo__derived_cmp_2 : boolean)
     (Salah, Salah) -> Eq
     (Salah, Mungkin) -> Lt
     (Mungkin, Mungkin) -> Eq
+    _ -> Gt
 
 pub fun boolean/(<=>)(x : boolean, y : boolean)
   boolean/cmp(x, y)
@@ -133,6 +134,7 @@ pub fun alist/cmp(al__derived_cmp_1 : alist<a, b>, al__derived_cmp_2 : alist<a, 
         Lt -> Lt
         Gt -> Gt
         Eq -> alist/cmp(al__derived_cmp_12, al__derived_cmp_22)
+    _ -> Gt
 
 pub fun alist/(<=>)(x : alist<a, b>, y : alist<a, b>, ?a/cmp : (a, a) -> _ order, ?b/cmp : (b, b) -> _ order)
   alist/cmp(x, y)

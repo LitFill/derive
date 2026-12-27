@@ -93,8 +93,12 @@ pub fun type-data/cmp/derive(Type-data(nm, tvs, tcs))
   val op-header = cmp-op-header(nm, tvs)
 
   // One match arm: same-constructor comparison plus the Lt arms for every
-  // later-declared constructor.  Earlier constructors are handled by the
-  // previous arm's cross arms, so only forward comparisons are needed here.
+  // later-declared constructor.  Reverse cross pairs (earlier arm's cross
+  // arms only cover j > i) fall through to the trailing `_ -> Gt` arm:
+  // every pair not matched above has its first constructor declared later
+  // than its second, so Gt is correct and the match is total. (Without
+  // the wildcard, reverse pairs compiled but failed at runtime with a
+  // pattern-match failure.)
   fun make-branch(ix : int, c : type-con) : string
     val args = c.type-con/args
     val n = args.length
@@ -119,7 +123,7 @@ pub fun type-data/cmp/derive(Type-data(nm, tvs, tcs))
     if cross-arms.is-empty then same-arm
     else same-arm ++ "\n" ++ cross-arms
 
-  val arms = tcs.map-indexed(fn(ix, c) make-branch(ix, c)).join("\n")
+  val arms = tcs.map-indexed(fn(ix, c) make-branch(ix, c)).join("\n") ++ "\n    _ -> Gt"
   "%1  match (%2, %3)\n%4\n\n%5  %6/cmp(x, y)"%^[
     header,
     arg1, arg2,
